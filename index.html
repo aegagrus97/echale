@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3FBF7">
+<title>Échale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style id="animaciones-michis"> para que parpadeen y se muevan.
+  - Respeta "Dónde va" de cada uno. Un solo michi o coach por pantalla, máximo dos.
+-->
+<style id="animaciones-michis">
+.blink{transform-box:fill-box;transform-origin:center;animation:k-blink 4.6s infinite}
+.tear{animation:k-tear 3.2s ease-in infinite}
+.zz{opacity:0;animation:k-zz 3.6s ease-out infinite}.zz.z2{animation-delay:-1.8s}
+.yawn{transform:scaleY(0)}
+.c-glint{opacity:0}
+.coach .c-head{animation:k-cbob 4s ease-in-out infinite}
+.coach .c-mega{transform-box:fill-box;transform-origin:0% 45%;animation:k-cmega 4s ease-in-out infinite}
+.cat-naranja{transform-origin:50% 100%;animation:k-breathe 3.6s ease-in-out infinite}
+.cat-gris{transform-origin:50% 100%;animation:k-proud 4.2s ease-in-out infinite}
+@keyframes k-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes k-tear{0%,35%{opacity:0}45%,85%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
+@keyframes k-zz{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0;transform:translate(1.5px,-3px)}}
+@keyframes k-cbob{0%,58%,100%{transform:translateY(0)}64%{transform:translateY(-2.5px)}70%{transform:translateY(0)}76%{transform:translateY(-2.5px)}84%{transform:translateY(0)}}
+@keyframes k-cmega{0%,58%,100%{transform:rotate(0)}64%,80%{transform:rotate(-6deg)}88%{transform:rotate(0)}}
+@keyframes k-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035,1.02)}}
+@keyframes k-proud{0%,55%,100%{transform:none}65%,85%{transform:translateY(-2px) scale(1.05) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>
+:root{--fondo:#F3FBF7;--menta:#7FD6B6;--lila:#C3A6F5;--violeta:#6E3FC4;--tinta:#2E1F4A;--gris:#5E5470;--sombra:3px 3px 0 #2E1F4A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--tinta);font-family:Poppins,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh}
+.app{max-width:480px;margin:0 auto;padding:14px 18px 110px;display:flex;flex-direction:column;gap:16px}
+h1,h2.titulo{font-family:Pacifico,cursive;font-weight:400;margin:0}
+h1{font-size:38px;text-shadow:3px 3px 0 var(--lila)}
+h2.titulo{font-size:26px}
+p{margin:0}
+.muted{color:var(--gris);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.card{background:#fff;border:2px solid var(--tinta);border-radius:22px;box-shadow:var(--sombra);padding:16px}
+.btn{font:600 16px Poppins,sans-serif;color:var(--tinta);background:var(--menta);border:2px solid var(--tinta);border-radius:999px;box-shadow:var(--sombra);padding:12px 20px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--tinta)}
+.btn.lila{background:var(--lila)}
+.btn.violeta{background:var(--violeta);color:#fff}
+.btn.blanco{background:#fff}
+.btn.chico{font-size:13px;padding:6px 14px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.6}
+label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
+input,textarea,select{font:400 16px Poppins,sans-serif;color:var(--tinta);background:#fff;border:2px solid var(--tinta);border-radius:14px;padding:11px 14px;width:100%}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--lila);outline-offset:1px}
+form{display:flex;flex-direction:column;gap:14px}
+.error{color:#B3261E;font-size:14px;min-height:1em}
+.oculto{display:none!important}
+.centro{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.liga{background:none;border:0;color:var(--violeta);font:600 14px Poppins,sans-serif;text-decoration:underline;cursor:pointer}
+/* tonos */
+.tonos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tono{position:relative}
+.tono input{position:absolute;opacity:0;pointer-events:none}
+.tono span{display:block;height:100%;background:#fff;border:2px solid var(--tinta);border-radius:16px;padding:10px 12px;font-size:14px;cursor:pointer}
+.tono span b{display:block;font-size:15px}
+.tono input:checked+span{background:var(--lila);box-shadow:var(--sombra)}
+.tono input:focus-visible+span{outline:3px solid var(--violeta)}
+.idiomas{display:flex;gap:10px}
+.idiomas .tono{flex:1}
+/* Hoy */
+.saludo{display:flex;align-items:center;gap:12px}
+.saludo svg{flex:none}
+.racha{display:flex;align-items:center;justify-content:space-between;background:var(--lila)}
+.racha .num{font-family:Pacifico,cursive;font-size:34px;line-height:1}
+.hoy-wrap{position:relative;margin-top:22px}
+.hoy-wrap .asoma{position:absolute;top:-28px;left:24px;z-index:0}
+.hoy-wrap .card{position:relative;z-index:1}
+.seccion{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin:4px 0 8px}
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tarea{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:400 15px Poppins,sans-serif;color:var(--tinta);background:#fff;border:2px solid var(--tinta);border-radius:16px;padding:10px 12px;cursor:pointer}
+.tarea.vencida{border-color:var(--violeta);border-width:3px;background:#F6F0FF}
+.tarea .marca{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.tarea .circulo{width:24px;height:24px;border:2px solid var(--tinta);border-radius:50%}
+.tarea.hecha .titulo-t{text-decoration:line-through;color:var(--gris)}
+.tarea .fecha{font-size:12px;color:var(--violeta);font-weight:600}
+.tarea .cuerpo{display:flex;flex-direction:column;flex:1;min-width:0}
+.vacio{color:var(--gris);font-size:14px;padding:6px 2px}
+.agregar{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.agregar .fila{display:flex;gap:8px}
+.agregar .fila input[type=date]{flex:1}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease-out}
+/* nav */
+nav.barra{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--fondo);border-top:2px solid var(--tinta)}
+nav.barra .in{display:flex;gap:8px;max-width:480px;width:100%}
+nav.barra button{flex:1;font:600 14px Poppins,sans-serif;color:var(--tinta);background:#fff;border:2px solid var(--tinta);border-radius:999px;padding:10px 6px;cursor:pointer}
+nav.barra button[aria-current=page]{background:var(--menta);box-shadow:var(--sombra)}
+.pronto{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:30px 10px}
+/* Coach */
+#pCoach{display:flex;flex-direction:column;gap:12px}
+.coach-head{display:flex;align-items:center;gap:12px;background:var(--lila);padding:12px 16px}
+.coach-head svg{flex:none}
+.coach-head .t{font-family:Pacifico,cursive;font-size:22px;line-height:1.1}
+.coach-head .tono-chip{white-space:nowrap;font-size:12px;font-weight:600;background:#fff;border:2px solid var(--tinta);border-radius:999px;padding:2px 10px;display:inline-block;margin-top:4px}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:calc(100dvh - 430px);overflow-y:auto;padding:4px 2px}
+.globo{max-width:85%;padding:10px 14px;border:2px solid var(--tinta);border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+.globo.coach{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.globo.humano{align-self:flex-end;background:var(--menta);border-bottom-right-radius:4px}
+.globo.escribiendo{color:var(--gris);font-style:italic}
+.rapidos{display:flex;gap:8px;flex-wrap:wrap}
+.rapidos .btn{white-space:nowrap}
+form.escribir{display:flex;flex-direction:row;gap:8px}
+.escribir input{flex:1}
+/* Armando plan */
+#pPlan .card{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:26px 18px}
+#pPlan .explica{white-space:pre-wrap;text-align:left;font-size:15px;line-height:1.45}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.latido{animation:latido 1.4s ease-in-out infinite}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;max-width:90vw}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <h1>Échale</h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="btnIdioma" class="btn blanco chico" type="button" aria-label="Cambiar idioma">EN</button>
+      <button id="btnSalir" class="btn blanco chico oculto" type="button" data-t="salir"></button>
+    </div>
+  </div>
+
+  <!-- 1. ENTRAR -->
+  <section id="pEntrar" class="oculto">
+    <div class="card centro" style="margin-bottom:16px">
+      <svg data-michi="noche" width="80" height="70" class="cat-noche" viewBox="0 0 30 26" aria-hidden="true"><path fill="#2E1F4A" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><g class="blink"><circle fill="#7FD6B6" cx="11" cy="17" r="2"/><circle fill="#7FD6B6" cx="19" cy="17" r="2"/></g></svg>
+      <h2 class="titulo" data-t="bienvenida"></h2>
+      <p class="muted" data-t="lema"></p>
+    </div>
+    <div class="card">
+      <form id="fEntrar">
+        <label><span data-t="correo"></span><input id="eCorreo" type="email" autocomplete="email" required></label>
+        <label><span data-t="contrasena"></span><input id="eClave" type="password" autocomplete="current-password" minlength="6" required></label>
+        <p class="error" id="eError" role="alert"></p>
+        <button class="btn full" type="submit" id="eBoton" data-t="entrar"></button>
+        <button class="liga" type="button" id="eCambiar" data-t="noTengoCuenta"></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. ONBOARDING -->
+  <section id="pOnboarding" class="oculto">
+    <div class="card centro" style="margin-bottom:16px">
+      <svg data-michi="coach" width="110" height="96" class="coach" viewBox="12 28 106 92" aria-hidden="true"><path d="M14 120Q16 96 40 90L80 90Q104 96 106 120Z" fill="#FFFFFF" stroke="#2E1F4A" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 91L60 101L70 91" fill="none" stroke="#7FD6B6" stroke-width="3" stroke-linejoin="round"/><g class="c-head"><g transform="translate(24,26) scale(4)"><path fill="#2E1F4A" stroke="#2E1F4A" stroke-width=".6" stroke-linejoin="round" d="M9 1.5C5 1.5 2.5 4.2 2.5 7.6c0 2 1 3.4 2.3 4.2V14.5c0 .9.7 1.5 1.5 1.5h5.4c.8 0 1.5-.6 1.5-1.5v-2.7c1.3-.8 2.3-2.2 2.3-4.2C15.5 4.2 13 1.5 9 1.5z"/><path fill="#7FD6B6" d="M3.6 6.6H8.2V8.2Q8.2 9.9 5.9 9.9Q3.6 9.9 3.6 8.2ZM9.8 6.6H14.4V8.2Q14.4 9.9 12.1 9.9Q9.8 9.9 9.8 8.2Z"/><path d="M8.2 7.1H9.8M3.6 7L2.6 6.7M14.4 7L15.4 6.7" stroke="#7FD6B6" stroke-width=".5" stroke-linecap="round"/><path d="M4.5 7.6l1.1-.6M10.7 7.6l1.1-.6" stroke="#FFFFFF" stroke-width=".4" stroke-linecap="round"/><path class="c-glint" d="M4.4 9.3L5.3 7.1M10.6 9.3L11.5 7.1" stroke="#FFFFFF" stroke-width=".6" stroke-linecap="round"/><path fill="#7FD6B6" d="M8.3 10.8h1.4L9 12z"/><path d="M7 13.4v1.9M9 13.4v1.9M11 13.4v1.9" stroke="#C3A6F5" stroke-width=".5" stroke-linecap="round"/></g></g><g class="c-mega"><path d="M74 80L98 64L98 96L74 88Z" fill="#FFFFFF" stroke="#2E1F4A" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="98" cy="80" rx="4.5" ry="16" fill="#C3A6F5" stroke="#2E1F4A" stroke-width="2.5"/><path d="M81 89L79 99" stroke="#2E1F4A" stroke-width="3" stroke-linecap="round"/></g><g class="c-waves" stroke="#6E3FC4" stroke-width="2.5" stroke-linecap="round"><path class="w1" d="M106 68l7-4"/><path class="w2" d="M107 80h8"/><path class="w3" d="M106 92l7 4"/></g></svg>
+      <h2 class="titulo" data-t="obTitulo"></h2>
+      <p class="muted" data-t="obSub"></p>
+    </div>
+    <div class="card">
+      <form id="fOnboarding">
+        <label><span data-t="obNombre"></span><input id="oNombre" required maxlength="40"></label>
+        <label><span data-t="obMeta"></span><textarea id="oMeta" required maxlength="200" data-tp="obMetaEj"></textarea></label>
+        <label><span data-t="obPorque"></span><textarea id="oPorque" required maxlength="300" data-tp="obPorqueEj"></textarea></label>
+        <label><span data-t="obFecha"></span><input id="oFecha" type="date" required></label>
+        <div>
+          <p style="font-weight:600;font-size:14px;margin-bottom:6px" data-t="obIdioma"></p>
+          <div class="idiomas">
+            <label class="tono"><input type="radio" name="idioma" value="es"><span><b>Español</b></span></label>
+            <label class="tono"><input type="radio" name="idioma" value="en"><span><b>English</b></span></label>
+          </div>
+        </div>
+        <div>
+          <p style="font-weight:600;font-size:14px;margin-bottom:6px" data-t="obTono"></p>
+          <div class="tonos" id="oTonos"></div>
+        </div>
+        <button class="btn lila full" type="button" id="oConectar" data-t="conectarTg"></button>
+        <p class="error" id="oError" role="alert"></p>
+        <button class="btn violeta full" type="submit" id="oBoton" data-t="obListo"></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. HOY -->
+  <section id="pHoy" class="oculto" style="display:flex;flex-direction:column;gap:16px">
+    <div class="saludo">
+      <svg data-michi="noche" width="80" height="70" class="cat-noche" viewBox="0 0 30 26" aria-hidden="true"><path fill="#2E1F4A" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><g class="blink"><circle fill="#7FD6B6" cx="11" cy="17" r="2"/><circle fill="#7FD6B6" cx="19" cy="17" r="2"/></g></svg>
+      <div>
+        <h2 class="titulo" id="hSaludo"></h2>
+        <p class="muted" id="hMeta"></p>
+      </div>
+    </div>
+    <div class="card racha">
+      <div><p style="font-weight:600" data-t="racha"></p><p class="muted" style="color:var(--tinta)" data-t="rachaSub"></p></div>
+      <div class="num" id="hRacha">0</div>
+    </div>
+    <div class="hoy-wrap">
+      <div class="asoma"><svg data-michi="gatito-asomandose" width="80" height="40" class="pcat" viewBox="0 0 40 20" aria-hidden="true"><g class="pk"><path fill="#2E1F4A" d="M2 20 Q3 6 6 1 L14 9 Q20 7 26 9 L34 1 Q37 6 38 20 Z"/><g class="blink"><circle fill="#7FD6B6" cx="14" cy="15" r="2"/><circle fill="#7FD6B6" cx="26" cy="15" r="2"/></g></g></svg></div>
+      <div class="card">
+        <div id="hVencidasBloque" class="oculto">
+          <p class="seccion" data-t="vencidas"></p>
+          <ul class="lista" id="hVencidas"></ul>
+          <div style="height:14px"></div>
+        </div>
+        <p class="seccion" data-t="deHoy"></p>
+        <ul class="lista" id="hTareas"></ul>
+        <form class="agregar" id="fTarea">
+          <input id="tTitulo" required maxlength="120" data-tp="nuevaTarea" aria-label="Tarea">
+          <div class="fila">
+            <input id="tFecha" type="date" required aria-label="Fecha">
+            <button class="btn" type="submit" data-t="agregar"></button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card centro" id="hTelegram">
+      <button class="btn lila full oculto" type="button" id="hConectar" data-t="conectarTg"></button>
+      <button class="btn violeta full oculto" type="button" id="hRostear" data-t="rosteoAhora"></button>
+      <p class="muted" id="hTgNota" data-t="tgNota"></p>
+    </div>
+  </section>
+
+  <!-- (bloque telegram insertado en Hoy) -->
+  <!-- COACH (paso 3) -->
+  <section id="pCoach" class="oculto">
+    <div class="card coach-head">
+      <svg data-michi="coach-cabeza" width="48" height="48" viewBox="0 0 18 18" aria-hidden="true"><path fill="#2E1F4A" stroke="#2E1F4A" stroke-width=".6" stroke-linejoin="round" d="M9 1.5C5 1.5 2.5 4.2 2.5 7.6c0 2 1 3.4 2.3 4.2V14.5c0 .9.7 1.5 1.5 1.5h5.4c.8 0 1.5-.6 1.5-1.5v-2.7c1.3-.8 2.3-2.2 2.3-4.2C15.5 4.2 13 1.5 9 1.5z"/><path fill="#7FD6B6" d="M3.6 6.6H8.2V8.2Q8.2 9.9 5.9 9.9Q3.6 9.9 3.6 8.2ZM9.8 6.6H14.4V8.2Q14.4 9.9 12.1 9.9Q9.8 9.9 9.8 8.2Z"/><path d="M8.2 7.1H9.8M3.6 7L2.6 6.7M14.4 7L15.4 6.7" stroke="#7FD6B6" stroke-width=".5" stroke-linecap="round"/><path d="M4.5 7.6l1.1-.6M10.7 7.6l1.1-.6" stroke="#FFFFFF" stroke-width=".4" stroke-linecap="round"/><path class="c-glint" d="M4.4 9.3L5.3 7.1M10.6 9.3L11.5 7.1" stroke="#FFFFFF" stroke-width=".6" stroke-linecap="round"/><path fill="#7FD6B6" d="M8.3 10.8h1.4L9 12z"/><path d="M7 13.4v1.9M9 13.4v1.9M11 13.4v1.9" stroke="#C3A6F5" stroke-width=".5" stroke-linecap="round"/></svg>
+      <div style="flex:1"><div class="t" data-t="tuCoach"></div><span class="tono-chip" id="cTono"></span></div>
+      <button class="btn blanco chico" type="button" id="cCambiarTono" data-t="cambiarTono" aria-expanded="false"></button>
+    </div>
+    <div class="card oculto" id="cTonos" style="padding:12px">
+      <p style="font-weight:600;font-size:14px;margin-bottom:8px" data-t="eligeTono"></p>
+      <div class="tonos" id="cTonosLista"></div>
+    </div>
+    <div class="chat" id="cChat" aria-live="polite"></div>
+    <div class="rapidos">
+      <button class="btn blanco chico" type="button" data-rapido="rQue"></button>
+      <button class="btn blanco chico" type="button" data-rapido="rHecho"></button>
+      <button class="btn blanco chico" type="button" data-rapido="rGanas"></button>
+    </div>
+    <form class="escribir" id="fChat">
+      <input id="cTexto" maxlength="1000" autocomplete="off" data-tp="escribeAqui" aria-label="Mensaje">
+      <button class="btn violeta" type="submit" id="cEnviar" data-t="enviar"></button>
+    </form>
+  </section>
+
+  <!-- ARMANDO PLAN -->
+  <section id="pPlan" class="oculto">
+    <div class="card">
+      <div id="plCoach" class="latido"><svg data-michi="coach" width="110" height="96" class="coach" viewBox="12 28 106 92" aria-hidden="true"><path d="M14 120Q16 96 40 90L80 90Q104 96 106 120Z" fill="#FFFFFF" stroke="#2E1F4A" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 91L60 101L70 91" fill="none" stroke="#7FD6B6" stroke-width="3" stroke-linejoin="round"/><g class="c-head"><g transform="translate(24,26) scale(4)"><path fill="#2E1F4A" stroke="#2E1F4A" stroke-width=".6" stroke-linejoin="round" d="M9 1.5C5 1.5 2.5 4.2 2.5 7.6c0 2 1 3.4 2.3 4.2V14.5c0 .9.7 1.5 1.5 1.5h5.4c.8 0 1.5-.6 1.5-1.5v-2.7c1.3-.8 2.3-2.2 2.3-4.2C15.5 4.2 13 1.5 9 1.5z"/><path fill="#7FD6B6" d="M3.6 6.6H8.2V8.2Q8.2 9.9 5.9 9.9Q3.6 9.9 3.6 8.2ZM9.8 6.6H14.4V8.2Q14.4 9.9 12.1 9.9Q9.8 9.9 9.8 8.2Z"/><path d="M8.2 7.1H9.8M3.6 7L2.6 6.7M14.4 7L15.4 6.7" stroke="#7FD6B6" stroke-width=".5" stroke-linecap="round"/><path d="M4.5 7.6l1.1-.6M10.7 7.6l1.1-.6" stroke="#FFFFFF" stroke-width=".4" stroke-linecap="round"/><path class="c-glint" d="M4.4 9.3L5.3 7.1M10.6 9.3L11.5 7.1" stroke="#FFFFFF" stroke-width=".6" stroke-linecap="round"/><path fill="#7FD6B6" d="M8.3 10.8h1.4L9 12z"/><path d="M7 13.4v1.9M9 13.4v1.9M11 13.4v1.9" stroke="#C3A6F5" stroke-width=".5" stroke-linecap="round"/></g></g><g class="c-mega"><path d="M74 80L98 64L98 96L74 88Z" fill="#FFFFFF" stroke="#2E1F4A" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="98" cy="80" rx="4.5" ry="16" fill="#C3A6F5" stroke="#2E1F4A" stroke-width="2.5"/><path d="M81 89L79 99" stroke="#2E1F4A" stroke-width="3" stroke-linecap="round"/></g><g class="c-waves" stroke="#6E3FC4" stroke-width="2.5" stroke-linecap="round"><path class="w1" d="M106 68l7-4"/><path class="w2" d="M107 80h8"/><path class="w3" d="M106 92l7 4"/></g></svg></div>
+      <h2 class="titulo" id="plTitulo"></h2>
+      <p class="explica" id="plTexto"></p>
+      <button class="btn violeta oculto" type="button" id="plListo" data-t="verMiDia"></button>
+    </div>
+  </section>
+
+  <!-- NÚMEROS (paso 5) -->
+  <section id="pNumeros" class="oculto">
+    <div class="card pronto"><svg data-michi="gris" width="80" height="70" class="cat-gris" viewBox="0 0 30 26" aria-hidden="true"><path fill="#B7AFC9" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><path fill="none" stroke="#7D7690" stroke-width="1.3" stroke-linecap="round" d="M13 11.5 L13.4 14.5 M15 11 V14.5 M17 11.5 L16.6 14.5"/><path fill="none" stroke="#2E1F4A" stroke-width="1.5" stroke-linejoin="round" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><path fill="none" stroke="#2E1F4A" stroke-width="1.4" stroke-linecap="round" d="M8.8 18.5 Q11 16.6 13.2 18.5 M16.8 18.5 Q19 16.6 21.2 18.5 M13.6 22.6 Q15 23.8 16.4 22.6"/><path fill="#F7A8C8" d="M14 20.6 h2 l-1 1.2 Z"/></svg><h2 class="titulo" data-t="numeros"></h2><p class="muted" data-t="pronto"></p></div>
+  </section>
+</div>
+
+<nav class="barra oculto" id="barra">
+  <div class="in">
+    <button type="button" data-ir="pHoy" data-t="hoy"></button>
+    <button type="button" data-ir="pCoach" data-t="coach"></button>
+    <button type="button" data-ir="pNumeros" data-t="numeros"></button>
+  </div>
+</nav>
+
+<template id="tplHecho"><svg data-michi="calaverita-hecho" width="40" height="40" class="sk" viewBox="0 0 18 18" role="img" aria-label="Hecho"><path fill="#2E1F4A" d="M9 1.5C5 1.5 2.5 4.2 2.5 7.6c0 2 1 3.4 2.3 4.2V14.5c0 .9.7 1.5 1.5 1.5h5.4c.8 0 1.5-.6 1.5-1.5v-2.7c1.3-.8 2.3-2.2 2.3-4.2C15.5 4.2 13 1.5 9 1.5z"/><circle fill="#7FD6B6" cx="6.4" cy="8" r="1.7"/><circle fill="#7FD6B6" cx="11.6" cy="8" r="1.7"/><path fill="#F7A8C8" d="M8.3 10.6h1.4L9 11.8z"/><path stroke="#C3A6F5" stroke-width="1" d="M7 13.2v2M9 13.2v2M11 13.2v2"/></svg></template>
+
+<script>
+// ====== CONFIG (la llave pública sí puede ir aquí) ======
+const SUPABASE_URL = "https://iqbhgcvoceemzpebbwfp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pK9fppc4t9mM-RdReMrDdQ_ecWDpqzi";
+if(!window.supabase){ document.body.insertAdjacentHTML("afterbegin",'<p style="background:#C3A6F5;padding:12px;text-align:center;font-family:sans-serif">No cargó Supabase. Revisa tu internet y recarga. / Supabase did not load. Check your connection and reload.</p>'); }
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ====== TEXTOS ES/EN ======
+const TEXTOS = {
+  es:{
+    bienvenida:"¡Qué onda, humana!", lema:"Tu meta grande, partida en pasitos. Y un coach que no te deja rajarte.",
+    correo:"Correo", contrasena:"Contraseña", entrar:"Entrar", registrarme:"Crear mi cuenta",
+    noTengoCuenta:"¿No tienes cuenta? Regístrate", yaTengoCuenta:"¿Ya tienes cuenta? Entra",
+    salir:"Salir",
+    obTitulo:"Cuéntame de ti", obSub:"Con esto tu coach arma tu plan.",
+    obNombre:"¿Cómo te llamas?", obMeta:"¿Cuál es tu meta grande?", obMetaEj:"Ej. juntar $100,000 para mi negocio",
+    obPorque:"¿Por qué te importa?", obPorqueEj:"Ej. quiero dejar el call center y vivir de lo mío",
+    obFecha:"¿Para cuándo?", obIdioma:"Idioma", obTono:"¿Cómo quieres que te hable tu coach?", obListo:"¡Échale!",
+    tonos:[["Apapacho","Cálida y paciente"],["Directo","Sin rodeos, con datos"],["Rostizado","Humor de barrio"],["Sin piedad (10x)","Te rostea con todo"]],
+    hola:n=>`¡Hola, ${n}!`, metaDe:(m,f)=>`Meta: ${m}${f?` · para ${f}`:""}`,
+    racha:"Tu racha", rachaSub:"días seguidos cumpliendo",
+    vencidas:"Vencidas", deHoy:"Hoy", sinTareas:"Nada para hoy. Agrega una o pídesela al coach.",
+    nuevaTarea:"Nueva tarea (empieza con un verbo)", agregar:"Agregar",
+    hoy:"Hoy", coach:"Coach", numeros:"Números", pronto:"Pronto",
+    tareaHecha:"¡A huevo! Una menos 💀", deshecha:"Tarea desmarcada",
+    faltaDatos:"Llena todo, humana.", revisaCorreo:"Cuenta creada. Ya puedes entrar.",
+    errorGenerico:"Algo tronó. Intenta otra vez.",
+    conectarTg:"Conectar con Telegram", rosteoAhora:"Mándame un rosteo ahora 💀", tgNota:"Tu coach también te busca en Telegram.",
+    rosteoMandado:"¡Rosteo en camino! Revisa tu Telegram 📱", tgReconectar:"Ya conectaste Telegram? Recarga la página.",
+    tuCoach:"Tu coach", cambiarTono:"Cambiar tono", eligeTono:"¿Cómo quieres que te hable?", tonoCambiado:n=>`Listo: ahora te hablo en modo ${n} 💀`, enviar:"Enviar", escribeAqui:"Escríbele a tu coach…",
+    rQue:"¿Qué tengo que hacer?", rHecho:"Ya lo hice", rGanas:"No tengo ganas",
+    escribiendo:"Tu coach está escribiendo…", saludoCoach:n=>`¿Qué onda, ${n}? Cuéntame qué traes hoy o pregúntame qué te toca.`,
+    armando:"Tu coach está armando tu plan…", planListo:"¡Tu plan está listo!", verMiDia:"Ver mi día",
+    planFallo:"El coach no pudo armar el plan ahorita. Puedes pedírselo desde el chat con \"ARMA MI PLAN\".",
+    coachFallo:"El coach no contestó. Intenta otra vez."
+  },
+  en:{
+    bienvenida:"Hey there, human!", lema:"Your big goal, broken into tiny steps. And a coach who won't let you quit.",
+    correo:"Email", contrasena:"Password", entrar:"Sign in", registrarme:"Create my account",
+    noTengoCuenta:"No account? Sign up", yaTengoCuenta:"Have an account? Sign in",
+    salir:"Sign out",
+    obTitulo:"Tell me about you", obSub:"Your coach builds your plan with this.",
+    obNombre:"What's your name?", obMeta:"What's your big goal?", obMetaEj:"e.g. save $5,000 for my business",
+    obPorque:"Why does it matter to you?", obPorqueEj:"e.g. I want to quit my day job and live off my own thing",
+    obFecha:"By when?", obIdioma:"Language", obTono:"How should your coach talk to you?", obListo:"Let's go!",
+    tonos:[["Hug mode","Warm and patient"],["Straight","No fluff, just facts"],["Roasted","Street humor"],["No mercy (10x)","Full roast"]],
+    hola:n=>`Hi, ${n}!`, metaDe:(m,f)=>`Goal: ${m}${f?` · by ${f}`:""}`,
+    racha:"Your streak", rachaSub:"days in a row",
+    vencidas:"Overdue", deHoy:"Today", sinTareas:"Nothing for today. Add one or ask your coach.",
+    nuevaTarea:"New task (start with a verb)", agregar:"Add",
+    hoy:"Today", coach:"Coach", numeros:"Numbers", pronto:"Coming soon",
+    tareaHecha:"Hell yeah! One down 💀", deshecha:"Task unchecked",
+    faltaDatos:"Fill everything in, human.", revisaCorreo:"Account created. You can sign in now.",
+    errorGenerico:"Something broke. Try again.",
+    conectarTg:"Connect Telegram", rosteoAhora:"Roast me now 💀", tgNota:"Your coach also finds you on Telegram.",
+    rosteoMandado:"Roast on its way! Check Telegram 📱", tgReconectar:"Connected Telegram? Reload the page.",
+    tuCoach:"Your coach", cambiarTono:"Change tone", eligeTono:"How should I talk to you?", tonoCambiado:n=>`Done: I'm in ${n} mode now 💀`, enviar:"Send", escribeAqui:"Message your coach…",
+    rQue:"What do I have to do?", rHecho:"I did it", rGanas:"I don't feel like it",
+    escribiendo:"Your coach is typing…", saludoCoach:n=>`Hey ${n}! Tell me what's up today or ask me what's next.`,
+    armando:"Your coach is building your plan…", planListo:"Your plan is ready!", verMiDia:"See my day",
+    planFallo:"Your coach couldn't build the plan right now. Ask for it in the chat with \"ARMA MI PLAN\".",
+    coachFallo:"Your coach didn't answer. Try again."
+  }
+};
+
+// ====== ESTADO ======
+let idioma = localStorage.getItem("echale_idioma") || "es";
+let usuario = null, perfil = null, tareas = [];
+let modoRegistro = false;
+const $ = id => document.getElementById(id);
+const t = k => TEXTOS[idioma][k];
+
+// Fechas locales en formato YYYY-MM-DD
+function fechaLocal(d = new Date()){ const z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; }
+function sumarDias(iso, n){ const [y,m,d]=iso.split("-").map(Number); return fechaLocal(new Date(y,m-1,d+n)); }
+function fechaBonita(iso){ if(!iso) return ""; const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(idioma==="es"?"es-MX":"en-US",{day:"numeric",month:"short"}); }
+
+function toast(msg){ const el=document.createElement("div"); el.className="toast"; el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+
+// ====== IDIOMA ======
+function aplicarIdioma(){
+  document.documentElement.lang = idioma;
+  $("btnIdioma").textContent = idioma==="es" ? "EN" : "ES";
+  document.querySelectorAll("[data-t]").forEach(el=>{ const v=t(el.dataset.t); if(typeof v==="string") el.textContent=v; });
+  document.querySelectorAll("[data-tp]").forEach(el=>{ el.placeholder=t(el.dataset.tp); });
+  $("eBoton").textContent = modoRegistro ? t("registrarme") : t("entrar");
+  $("eCambiar").textContent = modoRegistro ? t("yaTengoCuenta") : t("noTengoCuenta");
+  document.querySelectorAll("[data-rapido]").forEach(el=>{ el.textContent=t(el.dataset.rapido); });
+  pintarTonos();
+  if(perfil){ pintarHoy(); pintarTonoCoach(); }
+}
+$("btnIdioma").onclick = async ()=>{
+  idioma = idioma==="es" ? "en" : "es";
+  localStorage.setItem("echale_idioma", idioma);
+  aplicarIdioma();
+  if(perfil && perfil.meta){ perfil.idioma=idioma; await sb.from("profiles").update({idioma}).eq("id",usuario.id); }
+};
+
+function pintarTonos(){
+  const marcado = document.querySelector('input[name=tono]:checked')?.value || "3";
+  $("oTonos").innerHTML = t("tonos").map(([n,d],i)=>
+    `<label class="tono"><input type="radio" name="tono" value="${i+1}" ${String(i+1)===marcado?"checked":""}><span><b>${i+1} · ${n}</b>${d}</span></label>`).join("");
+}
+
+// ====== NAVEGACIÓN ======
+const PANTALLAS = ["pEntrar","pOnboarding","pHoy","pCoach","pNumeros","pPlan"];
+function ir(id){
+  PANTALLAS.forEach(p=>$(p).classList.toggle("oculto", p!==id));
+  const conBarra = ["pHoy","pCoach","pNumeros"].includes(id);
+  $("barra").classList.toggle("oculto", !conBarra);
+  $("btnSalir").classList.toggle("oculto", id==="pEntrar");
+  document.querySelectorAll("[data-ir]").forEach(b=>{ if(b.dataset.ir===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-ir]").forEach(b=> b.onclick = ()=>{ ir(b.dataset.ir); if(b.dataset.ir==="pCoach") abrirCoach(); });
+
+// ====== ENTRAR ======
+$("eCambiar").onclick = ()=>{ modoRegistro=!modoRegistro; $("eError").textContent=""; $("eClave").autocomplete = modoRegistro?"new-password":"current-password"; aplicarIdioma(); };
+$("fEntrar").onsubmit = async e=>{
+  e.preventDefault();
+  const email=$("eCorreo").value.trim(), password=$("eClave").value;
+  $("eError").textContent=""; $("eBoton").disabled=true;
+  try{
+    if(modoRegistro){
+      const {data,error} = await sb.auth.signUp({email,password});
+      if(error) throw error;
+      if(!data.session){ toast(t("revisaCorreo")); modoRegistro=false; aplicarIdioma(); }
+    }else{
+      const {error} = await sb.auth.signInWithPassword({email,password});
+      if(error) throw error;
+    }
+  }catch(err){ $("eError").textContent = err.message || t("errorGenerico"); }
+  finally{ $("eBoton").disabled=false; }
+};
+$("btnSalir").onclick = ()=> sb.auth.signOut();
+
+// ====== PERFIL ======
+async function cargarPerfil(){
+  const {data,error} = await sb.from("profiles").select("*").eq("id",usuario.id).maybeSingle();
+  if(error){ toast(t("errorGenerico")); return; }
+  perfil = data;
+  if(perfil?.idioma && perfil.meta){ idioma=perfil.idioma; localStorage.setItem("echale_idioma",idioma); }
+  aplicarIdioma();
+  if(!perfil || !perfil.meta){ prepararOnboarding(); ir("pOnboarding"); }
+  else { await cargarTareas(); ir("pHoy"); }
+}
+
+function prepararOnboarding(){
+  $("oFecha").min = fechaLocal();
+  document.querySelector(`input[name=idioma][value=${idioma}]`).checked = true;
+}
+document.querySelectorAll("input[name=idioma]").forEach(r=> r.onchange = ()=>{ idioma=r.value; localStorage.setItem("echale_idioma",idioma); aplicarIdioma(); });
+
+$("fOnboarding").onsubmit = async e=>{
+  e.preventDefault();
+  const datos = {
+    nombre:$("oNombre").value.trim(), meta:$("oMeta").value.trim(), porque:$("oPorque").value.trim(),
+    fecha_meta:$("oFecha").value, idioma,
+    tono:Number(document.querySelector("input[name=tono]:checked")?.value || 3)
+  };
+  if(!datos.nombre||!datos.meta||!datos.porque||!datos.fecha_meta){ $("oError").textContent=t("faltaDatos"); return; }
+  $("oBoton").disabled=true;
+  const {data,error} = await sb.from("profiles").update(datos).eq("id",usuario.id).select().single();
+  $("oBoton").disabled=false;
+  if(error){ $("oError").textContent=error.message; return; }
+  perfil = data;
+  await armarPlan();
+};
+
+async function armarPlan(){
+  ir("pPlan");
+  $("plTitulo").textContent=t("armando"); $("plTexto").textContent=""; $("plListo").classList.add("oculto");
+  $("plCoach").classList.add("latido");
+  try{
+    const r = await hablarConCoach("ARMA MI PLAN");
+    $("plTitulo").textContent=t("planListo"); $("plTexto").textContent=r.respuesta;
+  }catch(err){
+    $("plTitulo").textContent=":("; $("plTexto").textContent=t("planFallo")+"\n\n"+err.message;
+  }
+  $("plCoach").classList.remove("latido");
+  $("plListo").classList.remove("oculto");
+  chatCargado=false;
+}
+$("plListo").onclick = async ()=>{ await cargarTareas(); ir("pHoy"); };
+
+// ====== HOY ======
+async function cargarTareas(){
+  const hoy = fechaLocal();
+  // Vencidas (no hechas y fecha pasada) + todas las de hoy
+  const {data,error} = await sb.from("tareas").select("*")
+    .or(`and(hecha.eq.false,fecha.lt.${hoy}),fecha.eq.${hoy}`)
+    .order("fecha").order("created_at");
+  if(error){ toast(t("errorGenerico")); return; }
+  tareas = data;
+  pintarHoy();
+}
+
+function itemTarea(tarea, vencida){
+  const li=document.createElement("li");
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="tarea"+(vencida?" vencida":"")+(tarea.hecha?" hecha":"");
+  const marca=document.createElement("span"); marca.className="marca";
+  if(tarea.hecha) marca.appendChild($("tplHecho").content.cloneNode(true));
+  else { const c=document.createElement("span"); c.className="circulo"; marca.appendChild(c); }
+  const cuerpo=document.createElement("span"); cuerpo.className="cuerpo";
+  const tt=document.createElement("span"); tt.className="titulo-t"; tt.textContent=tarea.titulo; cuerpo.appendChild(tt);
+  if(vencida){ const f=document.createElement("span"); f.className="fecha"; f.textContent=fechaBonita(tarea.fecha); cuerpo.appendChild(f); }
+  b.append(marca,cuerpo);
+  b.onclick=()=>alternarTarea(tarea, b);
+  li.appendChild(b);
+  return li;
+}
+
+function pintarHoy(){
+  if(!perfil) return;
+  $("hSaludo").textContent = t("hola")(perfil.nombre || "");
+  $("hMeta").textContent = perfil.meta ? t("metaDe")(perfil.meta, fechaBonita(perfil.fecha_meta)) : "";
+  $("hRacha").textContent = perfil.racha || 0;
+  const hoy=fechaLocal();
+  const venc = tareas.filter(x=>!x.hecha && x.fecha<hoy);
+  const deHoy = tareas.filter(x=>x.fecha===hoy).sort((a,b)=>a.hecha-b.hecha);
+  $("hVencidasBloque").classList.toggle("oculto", venc.length===0);
+  $("hVencidas").replaceChildren(...venc.map(x=>itemTarea(x,true)));
+  if(deHoy.length) $("hTareas").replaceChildren(...deHoy.map(x=>itemTarea(x,false)));
+  else { const li=document.createElement("li"); li.className="vacio"; li.textContent=t("sinTareas"); $("hTareas").replaceChildren(li); }
+  if(!$("tFecha").value) $("tFecha").value = hoy;
+  pintarTelegram();
+}
+
+async function alternarTarea(tarea, boton){
+  const hecha = !tarea.hecha;
+  boton.disabled = true;
+  const {error} = await sb.from("tareas").update({hecha, hecha_en: hecha? new Date().toISOString(): null}).eq("id",tarea.id);
+  boton.disabled = false;
+  if(error){ toast(t("errorGenerico")); return; }
+  tarea.hecha = hecha;
+  if(hecha){
+    await sb.from("victorias").insert({texto: tarea.titulo});
+    await actualizarRacha();
+    toast(t("tareaHecha"));
+  } else toast(t("deshecha"));
+  pintarHoy();
+  if(hecha){ const svg=[...document.querySelectorAll(".tarea.hecha .titulo-t")].find(s=>s.textContent===tarea.titulo)?.closest(".tarea")?.querySelector("svg"); svg?.classList.add("pop"); }
+}
+
+// Racha: sube 1 el primer día que completas algo, si ayer también cumpliste
+async function actualizarRacha(){
+  const hoy=fechaLocal();
+  if(perfil.ultimo_dia_activo===hoy) return;
+  const racha = perfil.ultimo_dia_activo===sumarDias(hoy,-1) ? (perfil.racha||0)+1 : 1;
+  const {data,error} = await sb.from("profiles").update({racha, ultimo_dia_activo:hoy}).eq("id",usuario.id).select().single();
+  if(!error) perfil=data;
+}
+
+$("fTarea").onsubmit = async e=>{
+  e.preventDefault();
+  const titulo=$("tTitulo").value.trim(), fecha=$("tFecha").value||fechaLocal();
+  if(!titulo) return;
+  const {error} = await sb.from("tareas").insert({titulo, fecha});
+  if(error){ toast(error.message); return; }
+  $("tTitulo").value=""; $("tFecha").value=fechaLocal();
+  await cargarTareas();
+};
+
+// ====== COACH ======
+const URL_COACH = SUPABASE_URL + "/functions/v1/coach";
+let chatCargado=false, enviando=false;
+const NOMBRES_TONO = {es:["","Apapacho","Directo","Rostizado","Sin piedad (10x)"], en:["","Hug mode","Straight","Roasted","No mercy (10x)"]};
+
+async function hablarConCoach(mensaje){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session) throw new Error("Sin sesión");
+  const res = await fetch(URL_COACH,{method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+    body:JSON.stringify({mensaje})});
+  let body={}; try{ body=await res.json(); }catch{}
+  if(!res.ok) throw new Error(body.error || body.msg || body.message || ("HTTP "+res.status));
+  if(body.cambios) await cargarTareas();
+  return body;
+}
+
+function pintarTonoCoach(){
+  const actual = perfil?.tono||2;
+  $("cTono").textContent = `${actual} · ${NOMBRES_TONO[idioma][actual]}`;
+  $("cTonosLista").innerHTML = t("tonos").map(([n,d],i)=>
+    `<label class="tono"><input type="radio" name="tonoCoach" value="${i+1}" ${i+1===actual?"checked":""}><span><b>${i+1} · ${n}</b>${d}</span></label>`).join("");
+  document.querySelectorAll("input[name=tonoCoach]").forEach(r=> r.onchange = ()=> cambiarTono(Number(r.value)));
+}
+$("cCambiarTono").onclick = ()=>{
+  const abierto = $("cTonos").classList.toggle("oculto")===false;
+  $("cCambiarTono").setAttribute("aria-expanded", abierto);
+};
+async function cambiarTono(tono){
+  const {data,error} = await sb.from("profiles").update({tono}).eq("id",usuario.id).select().single();
+  if(error){ toast(t("errorGenerico")); return; }
+  perfil=data; pintarTonoCoach();
+  $("cTonos").classList.add("oculto"); $("cCambiarTono").setAttribute("aria-expanded","false");
+  toast(t("tonoCambiado")(NOMBRES_TONO[idioma][tono]));
+}
+
+function globo(rol, texto, extra=""){
+  const d=document.createElement("div"); d.className=`globo ${rol} ${extra}`; d.textContent=texto;
+  $("cChat").appendChild(d); $("cChat").scrollTop=$("cChat").scrollHeight; return d;
+}
+
+async function abrirCoach(){
+  pintarTonoCoach();
+  if(chatCargado) return;
+  chatCargado=true;
+  $("cChat").replaceChildren();
+  const {data} = await sb.from("mensajes").select("rol,texto").order("created_at",{ascending:false}).limit(30);
+  const msgs=(data||[]).reverse().filter(m=>m.texto!=="ARMA MI PLAN");
+  if(!msgs.length) globo("coach", t("saludoCoach")(perfil?.nombre||""));
+  msgs.forEach(m=>globo(m.rol,m.texto));
+}
+
+async function enviarAlCoach(texto){
+  texto=texto.trim(); if(!texto||enviando) return;
+  enviando=true; $("cEnviar").disabled=true;
+  globo("humano",texto);
+  const esc=globo("coach",t("escribiendo"),"escribiendo");
+  try{ const r=await hablarConCoach(texto); esc.remove(); globo("coach",r.respuesta); }
+  catch(err){ esc.remove(); globo("coach",t("coachFallo")+" ("+err.message+")"); }
+  finally{ enviando=false; $("cEnviar").disabled=false; }
+}
+$("fChat").onsubmit = e=>{ e.preventDefault(); const v=$("cTexto").value; $("cTexto").value=""; enviarAlCoach(v); };
+document.querySelectorAll("[data-rapido]").forEach(b=> b.onclick = ()=> enviarAlCoach(t(b.dataset.rapido)));
+
+// ====== TELEGRAM ======
+const BOT_TELEGRAM = "Echale_coach_bot";
+const URL_TELEGRAM = SUPABASE_URL + "/functions/v1/telegram";
+function abrirTelegram(){
+  if(!perfil?.telegram_codigo) return;
+  window.open(`https://t.me/${BOT_TELEGRAM}?start=${perfil.telegram_codigo}`,"_blank");
+  toast(t("tgReconectar"));
+}
+$("hConectar").onclick = abrirTelegram;
+$("oConectar").onclick = abrirTelegram;
+function pintarTelegram(){
+  const conectado = !!perfil?.telegram_chat_id;
+  $("hConectar").classList.toggle("oculto", conectado);
+  $("hRostear").classList.toggle("oculto", !conectado);
+}
+$("hRostear").onclick = async ()=>{
+  const b=$("hRostear"); b.disabled=true;
+  try{
+    const {data:{session}} = await sb.auth.getSession();
+    const res = await fetch(URL_TELEGRAM,{method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+      body:JSON.stringify({accion:"rostear"})});
+    let body={}; try{ body=await res.json(); }catch{}
+    if(!res.ok) throw new Error(body.error || body.msg || body.message || ("HTTP "+res.status));
+    toast(t("rosteoMandado"));
+  }catch(err){ toast(err.message); }
+  finally{ b.disabled=false; }
+};
+// Al volver a la pestaña (después de abrir Telegram) revisa si ya se conectó
+document.addEventListener("visibilitychange", async ()=>{
+  if(document.visibilityState!=="visible" || !usuario || perfil?.telegram_chat_id) return;
+  const {data} = await sb.from("profiles").select("*").eq("id",usuario.id).maybeSingle();
+  if(data){ perfil=data; pintarTelegram(); }
+});
+
+// ====== ARRANQUE ======
+aplicarIdioma();
+ir("pEntrar"); // pantalla por defecto mientras revisa la sesión
+sb.auth.onAuthStateChange((evento, sesion)=>{
+  const nuevo = sesion?.user || null;
+  if(!nuevo){ usuario=null; perfil=null; tareas=[]; chatCargado=false; ir("pEntrar"); return; }
+  // TOKEN_REFRESHED o USER_UPDATED del mismo usuario: no recargar todo
+  if(usuario && nuevo.id===usuario.id && evento!=="SIGNED_IN" && evento!=="INITIAL_SESSION") return;
+  if(usuario && nuevo.id===usuario.id && perfil) return;
+  usuario = nuevo;
+  setTimeout(cargarPerfil,0);
+});
+</script>
+</body>
+</html>

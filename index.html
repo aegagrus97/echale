@@ -119,6 +119,15 @@ form.escribir{display:flex;flex-direction:row;gap:8px}
 #pPlan .explica{white-space:pre-wrap;text-align:left;font-size:15px;line-height:1.45}
 @keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .latido{animation:latido 1.4s ease-in-out infinite}
+/* Números */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{text-align:center;padding:14px 10px}
+.stat .n{font-family:Pacifico,cursive;font-size:34px;line-height:1.1}
+.stat .l{font-size:13px;color:var(--gris);font-weight:600}
+.lila-bg{background:var(--lila)}
+.lila-bg .l{color:var(--tinta)}
+.barra-meta{height:22px;border:2px solid var(--tinta);border-radius:999px;background:#fff;overflow:hidden;margin-top:10px}
+#nBarra{height:100%;width:0;background:var(--menta);border-right:2px solid var(--tinta);transition:width .6s}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;max-width:90vw}
 </style>
 </head>
@@ -256,8 +265,24 @@ form.escribir{display:flex;flex-direction:row;gap:8px}
   </section>
 
   <!-- NÚMEROS (paso 5) -->
-  <section id="pNumeros" class="oculto">
-    <div class="card pronto"><svg data-michi="gris" width="80" height="70" class="cat-gris" viewBox="0 0 30 26" aria-hidden="true"><path fill="#B7AFC9" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><path fill="none" stroke="#7D7690" stroke-width="1.3" stroke-linecap="round" d="M13 11.5 L13.4 14.5 M15 11 V14.5 M17 11.5 L16.6 14.5"/><path fill="none" stroke="#2E1F4A" stroke-width="1.5" stroke-linejoin="round" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><path fill="none" stroke="#2E1F4A" stroke-width="1.4" stroke-linecap="round" d="M8.8 18.5 Q11 16.6 13.2 18.5 M16.8 18.5 Q19 16.6 21.2 18.5 M13.6 22.6 Q15 23.8 16.4 22.6"/><path fill="#F7A8C8" d="M14 20.6 h2 l-1 1.2 Z"/></svg><h2 class="titulo" data-t="numeros"></h2><p class="muted" data-t="pronto"></p></div>
+  <section id="pNumeros" class="oculto" style="display:flex;flex-direction:column;gap:14px">
+    <h2 class="titulo" data-t="numeros"></h2>
+    <div class="stats">
+      <div class="card stat lila-bg"><div class="n" id="nRacha">0</div><div class="l" data-t="nRacha"></div></div>
+      <div class="card stat"><div class="n" id="nHechas">0</div><div class="l" data-t="nHechas"></div></div>
+      <div class="card stat"><div class="n" id="nMovidas">0</div><div class="l" data-t="nMovidas"></div></div>
+      <div class="card stat"><div class="n" id="nVictorias">0</div><div class="l" data-t="nVictorias"></div></div>
+    </div>
+    <div class="card">
+      <p style="font-weight:600" id="nMeta"></p>
+      <p class="muted" id="nMetaSub"></p>
+      <div class="barra-meta" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="nBarraWrap"><div id="nBarra"></div></div>
+      <p class="muted" id="nPct" style="margin-top:6px"></p>
+    </div>
+    <div class="card saludo">
+      <svg data-michi="gris" width="80" height="70" class="cat-gris" viewBox="0 0 30 26" aria-hidden="true"><path fill="#B7AFC9" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><path fill="none" stroke="#7D7690" stroke-width="1.3" stroke-linecap="round" d="M13 11.5 L13.4 14.5 M15 11 V14.5 M17 11.5 L16.6 14.5"/><path fill="none" stroke="#2E1F4A" stroke-width="1.5" stroke-linejoin="round" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><path fill="none" stroke="#2E1F4A" stroke-width="1.4" stroke-linecap="round" d="M8.8 18.5 Q11 16.6 13.2 18.5 M16.8 18.5 Q19 16.6 21.2 18.5 M13.6 22.6 Q15 23.8 16.4 22.6"/><path fill="#F7A8C8" d="M14 20.6 h2 l-1 1.2 Z"/></svg>
+      <p id="nGris" style="font-weight:600"></p>
+    </div>
   </section>
 </div>
 
@@ -300,6 +325,10 @@ const TEXTOS = {
     errorGenerico:"Algo tronó. Intenta otra vez.",
     conectarTg:"Conectar con Telegram", rosteoAhora:"Mándame un rosteo ahora 💀", tgNota:"Tu coach también te busca en Telegram.",
     rosteoMandado:"¡Rosteo en camino! Revisa tu Telegram 📱", tgReconectar:"Ya conectaste Telegram? Recarga la página.",
+    nRacha:"días de racha", nHechas:"hechas esta semana", nMovidas:"veces que moviste tareas", nVictorias:"victorias en total",
+    nSemana:"Esta semana", nDeTareas:(h,t)=>`${h} de ${t} tareas de la semana`, nDias:d=>d>0?`Faltan ${d} días para tu meta`:"Ya llegó la fecha de tu meta",
+    gris0:"Hoy es buen día para la primera, humana. Una sola, de 10 minutos.", gris1:"Vas arrancando. Ya hay victorias, no las sueltes.",
+    gris2:"Mira nada más, vas a más de la mitad. Estoy orgulloso.", gris3:"Semana casi perfecta. Eres mi michi favorita.",
     tuCoach:"Tu coach", cambiarTono:"Cambiar tono", eligeTono:"¿Cómo quieres que te hable?", tonoCambiado:n=>`Listo: ahora te hablo en modo ${n} 💀`, enviar:"Enviar", escribeAqui:"Escríbele a tu coach…",
     rQue:"¿Qué tengo que hacer?", rHecho:"Ya lo hice", rGanas:"No tengo ganas",
     escribiendo:"Tu coach está escribiendo…", saludoCoach:n=>`¿Qué onda, ${n}? Cuéntame qué traes hoy o pregúntame qué te toca.`,
@@ -327,6 +356,10 @@ const TEXTOS = {
     errorGenerico:"Something broke. Try again.",
     conectarTg:"Connect Telegram", rosteoAhora:"Roast me now 💀", tgNota:"Your coach also finds you on Telegram.",
     rosteoMandado:"Roast on its way! Check Telegram 📱", tgReconectar:"Connected Telegram? Reload the page.",
+    nRacha:"day streak", nHechas:"done this week", nMovidas:"times you moved tasks", nVictorias:"total wins",
+    nSemana:"This week", nDeTareas:(h,t)=>`${h} of ${t} tasks this week`, nDias:d=>d>0?`${d} days left for your goal`:"Your goal date is here",
+    gris0:"Today's a good day for the first one, human. Just one, 10 minutes.", gris1:"You're getting started. There are wins already, keep going.",
+    gris2:"Look at you, over halfway there. I'm proud.", gris3:"Almost perfect week. You're my favorite cat.",
     tuCoach:"Your coach", cambiarTono:"Change tone", eligeTono:"How should I talk to you?", tonoCambiado:n=>`Done: I'm in ${n} mode now 💀`, enviar:"Send", escribeAqui:"Message your coach…",
     rQue:"What do I have to do?", rHecho:"I did it", rGanas:"I don't feel like it",
     escribiendo:"Your coach is typing…", saludoCoach:n=>`Hey ${n}! Tell me what's up today or ask me what's next.`,
@@ -385,7 +418,7 @@ function ir(id){
   document.querySelectorAll("[data-ir]").forEach(b=>{ if(b.dataset.ir===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   window.scrollTo(0,0);
 }
-document.querySelectorAll("[data-ir]").forEach(b=> b.onclick = ()=>{ ir(b.dataset.ir); if(b.dataset.ir==="pCoach") abrirCoach(); });
+document.querySelectorAll("[data-ir]").forEach(b=> b.onclick = ()=>{ ir(b.dataset.ir); if(b.dataset.ir==="pCoach") abrirCoach(); if(b.dataset.ir==="pNumeros") cargarNumeros(); });
 
 // ====== ENTRAR ======
 $("eCambiar").onclick = ()=>{ modoRegistro=!modoRegistro; $("eError").textContent=""; $("eClave").autocomplete = modoRegistro?"new-password":"current-password"; aplicarIdioma(); };
@@ -599,6 +632,36 @@ async function enviarAlCoach(texto){
 }
 $("fChat").onsubmit = e=>{ e.preventDefault(); const v=$("cTexto").value; $("cTexto").value=""; enviarAlCoach(v); };
 document.querySelectorAll("[data-rapido]").forEach(b=> b.onclick = ()=> enviarAlCoach(t(b.dataset.rapido)));
+
+// ====== NÚMEROS ======
+async function cargarNumeros(){
+  if(!perfil) return;
+  try{
+    const hoy=fechaLocal();
+    const d=new Date(); const dow=(d.getDay()+6)%7; // lunes=0
+    const lunes=sumarDias(hoy,-dow), domingo=sumarDias(lunes,6);
+    const [sem, mov, vic] = await Promise.all([
+      sb.from("tareas").select("hecha").gte("fecha",lunes).lte("fecha",domingo),
+      sb.from("tareas").select("movida_veces").gt("movida_veces",0),
+      sb.from("victorias").select("id",{count:"exact",head:true}),
+    ]);
+    const semana=sem.data||[];
+    const hechas=semana.filter(x=>x.hecha).length, total=semana.length;
+    const movidas=(mov.data||[]).reduce((a,x)=>a+(x.movida_veces||0),0);
+    $("nRacha").textContent=perfil.racha||0;
+    $("nHechas").textContent=hechas;
+    $("nMovidas").textContent=movidas;
+    $("nVictorias").textContent=vic.count||0;
+    const pct= total? Math.round(hechas*100/total):0;
+    $("nMeta").textContent=perfil.meta||"";
+    let sub=t("nSemana");
+    if(perfil.fecha_meta){ const [y,m,dd]=perfil.fecha_meta.split("-").map(Number); const dias=Math.ceil((new Date(y,m-1,dd)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); sub=t("nDias")(dias)+" · "+t("nSemana"); }
+    $("nMetaSub").textContent=sub;
+    $("nBarra").style.width=pct+"%"; $("nBarraWrap").setAttribute("aria-valuenow",pct);
+    $("nPct").textContent=t("nDeTareas")(hechas,total)+` (${pct}%)`;
+    $("nGris").textContent= hechas===0? t("gris0") : pct<50? t("gris1") : pct<85? t("gris2") : t("gris3");
+  }catch(err){ toast(t("errorGenerico")); }
+}
 
 // ====== TELEGRAM ======
 const BOT_TELEGRAM = "Echale_coach_bot";

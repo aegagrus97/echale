@@ -128,6 +128,8 @@ form.escribir{display:flex;flex-direction:row;gap:8px}
 .lila-bg .l{color:var(--tinta)}
 .barra-meta{height:22px;border:2px solid var(--tinta);border-radius:999px;background:#fff;overflow:hidden;margin-top:10px}
 #nBarra{height:100%;width:0;background:var(--menta);border-right:2px solid var(--tinta);transition:width .6s}
+.entrar-coach svg{width:150px;height:auto;display:block;margin:0 auto}
+.gancho{font-family:Pacifico,cursive;font-size:26px;line-height:1.25;margin:8px 0 4px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;max-width:90vw}
 </style>
 </head>
@@ -145,7 +147,8 @@ form.escribir{display:flex;flex-direction:row;gap:8px}
   <!-- 1. ENTRAR -->
   <section id="pEntrar" class="oculto">
     <div class="card centro" style="margin-bottom:16px">
-      <svg data-michi="noche" width="80" height="70" class="cat-noche" viewBox="0 0 30 26" aria-hidden="true"><path fill="#2E1F4A" d="M2 26 Q3 10 6 3 L12 10 Q15 9 18 10 L24 3 Q27 10 28 26 Z"/><g class="blink"><circle fill="#7FD6B6" cx="11" cy="17" r="2"/><circle fill="#7FD6B6" cx="19" cy="17" r="2"/></g></svg>
+      <div class="entrar-coach"><svg data-michi="coach" width="110" height="96" class="coach" viewBox="12 28 106 92" aria-hidden="true"><path d="M14 120Q16 96 40 90L80 90Q104 96 106 120Z" fill="#FFFFFF" stroke="#2E1F4A" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 91L60 101L70 91" fill="none" stroke="#7FD6B6" stroke-width="3" stroke-linejoin="round"/><g class="c-head"><g transform="translate(24,26) scale(4)"><path fill="#2E1F4A" stroke="#2E1F4A" stroke-width=".6" stroke-linejoin="round" d="M9 1.5C5 1.5 2.5 4.2 2.5 7.6c0 2 1 3.4 2.3 4.2V14.5c0 .9.7 1.5 1.5 1.5h5.4c.8 0 1.5-.6 1.5-1.5v-2.7c1.3-.8 2.3-2.2 2.3-4.2C15.5 4.2 13 1.5 9 1.5z"/><path fill="#7FD6B6" d="M3.6 6.6H8.2V8.2Q8.2 9.9 5.9 9.9Q3.6 9.9 3.6 8.2ZM9.8 6.6H14.4V8.2Q14.4 9.9 12.1 9.9Q9.8 9.9 9.8 8.2Z"/><path d="M8.2 7.1H9.8M3.6 7L2.6 6.7M14.4 7L15.4 6.7" stroke="#7FD6B6" stroke-width=".5" stroke-linecap="round"/><path d="M4.5 7.6l1.1-.6M10.7 7.6l1.1-.6" stroke="#FFFFFF" stroke-width=".4" stroke-linecap="round"/><path class="c-glint" d="M4.4 9.3L5.3 7.1M10.6 9.3L11.5 7.1" stroke="#FFFFFF" stroke-width=".6" stroke-linecap="round"/><path fill="#7FD6B6" d="M8.3 10.8h1.4L9 12z"/><path d="M7 13.4v1.9M9 13.4v1.9M11 13.4v1.9" stroke="#C3A6F5" stroke-width=".5" stroke-linecap="round"/></g></g><g class="c-mega"><path d="M74 80L98 64L98 96L74 88Z" fill="#FFFFFF" stroke="#2E1F4A" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="98" cy="80" rx="4.5" ry="16" fill="#C3A6F5" stroke="#2E1F4A" stroke-width="2.5"/><path d="M81 89L79 99" stroke="#2E1F4A" stroke-width="3" stroke-linecap="round"/></g><g class="c-waves" stroke="#6E3FC4" stroke-width="2.5" stroke-linecap="round"><path class="w1" d="M106 68l7-4"/><path class="w2" d="M107 80h8"/><path class="w3" d="M106 92l7 4"/></g></svg></div>
+      <p class="gancho" data-t="gancho"></p>
       <h2 class="titulo" data-t="bienvenida"></h2>
       <p class="muted" data-t="lema"></p>
     </div>
@@ -322,6 +325,7 @@ const TEXTOS = {
     hola:n=>`¡Hola, ${n}!`, metaDe:(m,f)=>`Meta: ${m}${f?` · para ${f}`:""}`,
     racha:"Tu racha", rachaSub:"días seguidos cumpliendo",
     vencidas:"Vencidas", deHoy:"Hoy", sinTareas:"Nada para hoy. Agrega una o pídesela al coach.",
+    gancho:"Tu coach que no te deja escapar",
     planHoy:"🐾 Coach, dime qué hago hoy", planHoyCargando:"Tu coach está pensando tu día…",
     planHoyMsg:"DAME MI PLAN DE HOY: revisa mis pendientes y, sin preguntarme, crea con agregar_tarea 3 tareas concretas y pequeñas para hoy que me acerquen a mi meta (si ya hay pendientes para hoy, agrega solo las que falten hasta 3). Luego dime en 2 o 3 líneas cuál hago primero y por qué.",
     nuevaTarea:"Nueva tarea (empieza con un verbo)", agregar:"Agregar",
@@ -355,6 +359,7 @@ const TEXTOS = {
     hola:n=>`Hi, ${n}!`, metaDe:(m,f)=>`Goal: ${m}${f?` · by ${f}`:""}`,
     racha:"Your streak", rachaSub:"days in a row",
     vencidas:"Overdue", deHoy:"Today", sinTareas:"Nothing for today. Add one or ask your coach.",
+    gancho:"The coach that won't let you escape",
     planHoy:"🐾 Coach, tell me what to do today", planHoyCargando:"Your coach is planning your day…",
     planHoyMsg:"GIVE ME TODAY'S PLAN: check my pending tasks and, without asking me, use agregar_tarea to create 3 small concrete tasks for today that move me toward my goal (if there are already tasks for today, only add up to 3 total). Then tell me in 2 or 3 lines which one to do first and why.",
     nuevaTarea:"New task (start with a verb)", agregar:"Add",

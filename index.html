@@ -204,6 +204,10 @@ form.escribir{display:flex;flex-direction:row;gap:8px}
       <div><p style="font-weight:600" data-t="racha"></p><p class="muted" style="color:var(--tinta)" data-t="rachaSub"></p></div>
       <div class="num" id="hRacha">0</div>
     </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn" type="button" id="hPlanHoy" data-t="planHoy"></button>
+      <p id="hPlanTexto" class="oculto" style="white-space:pre-wrap"></p>
+    </div>
     <div class="hoy-wrap">
       <div class="asoma"><svg data-michi="gatito-asomandose" width="80" height="40" class="pcat" viewBox="0 0 40 20" aria-hidden="true"><g class="pk"><path fill="#2E1F4A" d="M2 20 Q3 6 6 1 L14 9 Q20 7 26 9 L34 1 Q37 6 38 20 Z"/><g class="blink"><circle fill="#7FD6B6" cx="14" cy="15" r="2"/><circle fill="#7FD6B6" cx="26" cy="15" r="2"/></g></g></svg></div>
       <div class="card">
@@ -318,6 +322,8 @@ const TEXTOS = {
     hola:n=>`¡Hola, ${n}!`, metaDe:(m,f)=>`Meta: ${m}${f?` · para ${f}`:""}`,
     racha:"Tu racha", rachaSub:"días seguidos cumpliendo",
     vencidas:"Vencidas", deHoy:"Hoy", sinTareas:"Nada para hoy. Agrega una o pídesela al coach.",
+    planHoy:"🐾 Coach, dime qué hago hoy", planHoyCargando:"Tu coach está pensando tu día…",
+    planHoyMsg:"DAME MI PLAN DE HOY: revisa mis pendientes y, sin preguntarme, crea con agregar_tarea 3 tareas concretas y pequeñas para hoy que me acerquen a mi meta (si ya hay pendientes para hoy, agrega solo las que falten hasta 3). Luego dime en 2 o 3 líneas cuál hago primero y por qué.",
     nuevaTarea:"Nueva tarea (empieza con un verbo)", agregar:"Agregar",
     hoy:"Hoy", coach:"Coach", numeros:"Números", pronto:"Pronto",
     tareaHecha:"¡A huevo! Una menos 💀", deshecha:"Tarea desmarcada",
@@ -349,6 +355,8 @@ const TEXTOS = {
     hola:n=>`Hi, ${n}!`, metaDe:(m,f)=>`Goal: ${m}${f?` · by ${f}`:""}`,
     racha:"Your streak", rachaSub:"days in a row",
     vencidas:"Overdue", deHoy:"Today", sinTareas:"Nothing for today. Add one or ask your coach.",
+    planHoy:"🐾 Coach, tell me what to do today", planHoyCargando:"Your coach is planning your day…",
+    planHoyMsg:"GIVE ME TODAY'S PLAN: check my pending tasks and, without asking me, use agregar_tarea to create 3 small concrete tasks for today that move me toward my goal (if there are already tasks for today, only add up to 3 total). Then tell me in 2 or 3 lines which one to do first and why.",
     nuevaTarea:"New task (start with a verb)", agregar:"Add",
     hoy:"Today", coach:"Coach", numeros:"Numbers", pronto:"Coming soon",
     tareaHecha:"Hell yeah! One down 💀", deshecha:"Task unchecked",
@@ -488,6 +496,13 @@ async function armarPlan(){
   chatCargado=false;
 }
 $("plListo").onclick = async ()=>{ await cargarTareas(); ir("pHoy"); };
+$("hPlanHoy").onclick = async ()=>{
+  const b=$("hPlanHoy"), p=$("hPlanTexto");
+  b.disabled=true; b.textContent=t("planHoyCargando");
+  try{ const r=await hablarConCoach(t("planHoyMsg")); p.textContent=r.respuesta; p.classList.remove("oculto"); await cargarTareas(); chatCargado=false; }
+  catch(err){ toast(err.message||t("errorGenerico")); }
+  b.disabled=false; b.textContent=t("planHoy");
+};
 
 // ====== HOY ======
 async function cargarTareas(){
@@ -616,7 +631,7 @@ async function abrirCoach(){
   chatCargado=true;
   $("cChat").replaceChildren();
   const {data} = await sb.from("mensajes").select("rol,texto").order("created_at",{ascending:false}).limit(30);
-  const msgs=(data||[]).reverse().filter(m=>m.texto!=="ARMA MI PLAN");
+  const msgs=(data||[]).reverse().filter(m=>m.texto!=="ARMA MI PLAN" && !/^(DAME MI PLAN DE HOY|GIVE ME TODAY'S PLAN)/.test(m.texto));
   if(!msgs.length) globo("coach", t("saludoCoach")(perfil?.nombre||""));
   msgs.forEach(m=>globo(m.rol,m.texto));
 }
